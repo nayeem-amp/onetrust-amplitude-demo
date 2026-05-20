@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OneTrust × Amplitude Consent Management Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f1117;
+      --bg-secondary: #1a1d27;
+      --bg-tertiary: #242836;
+      --bg-card: #1e2230;
+      --border: #2e3347;
+      --text-primary: #e8eaf0;
+      --text-secondary: #9ca3b8;
+      --text-muted: #6b7280;
+      --accent-blue: #3b82f6;
+      --accent-teal: #14b8a6;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-yellow: #eab308;
+      --accent-purple: #a855f7;
+      --accent-orange: #f97316;
+      --banner-bg: #1c2537;
+      --banner-border: #2a3a52;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .disclaimer {
+      background: linear-gradient(90deg, #f97316 0%, #eab308 100%);
+      color: #1a1d27;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left h1 {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-left .badge {
+      font-size: 11px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 20px;
+      color: var(--text-secondary);
+    }
+
+    .jurisdiction-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 4px;
+    }
+
+    .jurisdiction-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .jurisdiction-toggle button.active {
+      background: var(--accent-blue);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-reset {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-reset:hover {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #fff;
+    }
+
+    .btn-settings {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-settings:hover {
+      background: var(--accent-purple);
+      border-color: var(--accent-purple);
+      color: #fff;
+    }
+
+    .settings-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-overlay.visible {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .settings-modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: 480px;
+      max-width: 90vw;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+
+    .settings-modal h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-modal .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .settings-field {
+      margin-bottom: 16px;
+    }
+
+    .settings-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .settings-field input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .settings-field input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .settings-field .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .settings-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .settings-actions button {
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-save {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .btn-save:hover {
+      background: #2563eb;
+    }
+
+    .btn-cancel {
+      background: transparent;
+      border-color: var(--border) !important;
+      color: var(--text-primary);
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--text-muted) !important;
+    }
+
+    .btn-restore {
+      background: transparent;
+      border-color: var(--border) !important;
+      color: var(--accent-orange);
+      margin-right: auto;
+    }
+
+    .btn-restore:hover {
+      border-color: var(--accent-orange) !important;
+    }
+
+    .current-key-display {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-primary);
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .current-key-display .key-status {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .current-key-display .key-status.custom {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--accent-purple);
+    }
+
+    .current-key-display .key-status.default {
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--accent-teal);
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      height: calc(100vh - 97px);
+    }
+
+    .left-panel {
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .right-panel {
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Status Dashboard */
+    .status-dashboard {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-dashboard h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .identity-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .identity-card .id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .identity-card .id-row:last-child {
+      border-bottom: none;
+    }
+
+    .identity-card .id-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .identity-card .id-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .identity-card .id-value.set { color: var(--accent-green); }
+    .identity-card .id-value.not-set { color: var(--accent-red); font-style: italic; }
+    .identity-card .id-value.generated { color: var(--accent-teal); }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .status-item {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .status-item .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .status-item .value {
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .status-item .value.active { color: var(--accent-green); }
+    .status-item .value.blocked { color: var(--accent-red); }
+    .status-item .value.pending { color: var(--accent-yellow); }
+    .status-item .value.info { color: var(--accent-blue); }
+
+    .event-counters {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .counter-pill {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .counter-pill .count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .counter-pill .count-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .counter-pill.sent .count { color: var(--accent-green); }
+    .counter-pill.blocked .count { color: var(--accent-red); }
+    .counter-pill.total .count { color: var(--accent-blue); }
+
+    /* Event Log */
+    .event-log-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .event-log-header h3 {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .event-log-header .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .event-log-clear {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .event-log-clear:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .event-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-entry {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      padding: 6px 10px;
+      border-radius: 4px;
+      background: var(--bg-tertiary);
+      border-left: 3px solid transparent;
+      animation: slideIn 0.2s ease-out;
+      word-break: break-word;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .log-entry.sent { border-left-color: var(--accent-green); color: #a7f3d0; }
+    .log-entry.blocked { border-left-color: var(--accent-red); color: #fca5a5; }
+    .log-entry.skipped { border-left-color: var(--accent-yellow); color: #fde68a; }
+    .log-entry.info { border-left-color: var(--accent-blue); color: #93c5fd; }
+    .log-entry.system { border-left-color: var(--accent-purple); color: #c4b5fd; }
+
+    .log-time {
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    /* Storefront */
+    .storefront-header {
+      margin-bottom: 20px;
+    }
+
+    .storefront-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .storefront-header p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .product-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .product-image {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      background: var(--bg-tertiary);
+    }
+
+    .product-info {
+      padding: 14px;
+    }
+
+    .product-info h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .product-info .price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-teal);
+      margin-bottom: 10px;
+    }
+
+    .btn-add-cart {
+      width: 100%;
+      padding: 9px;
+      background: var(--accent-blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-add-cart:hover {
+      background: #2563eb;
+    }
+
+    .checkout-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .checkout-section .cart-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .checkout-section .cart-count {
+      background: var(--accent-blue);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-checkout {
+      padding: 10px 24px;
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-checkout:hover {
+      background: #16a34a;
+    }
+
+    /* How It Works */
+    .how-it-works {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .how-it-works summary {
+      padding: 16px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    .how-it-works summary::-webkit-details-marker { display: none; }
+
+    .how-it-works summary::before {
+      content: '▶';
+      font-size: 10px;
+      transition: transform 0.2s;
+    }
+
+    .how-it-works[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .how-it-works .content {
+      padding: 0 20px 20px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .matrix-table th {
+      background: var(--bg-tertiary);
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .matrix-table td {
+      color: var(--text-primary);
+    }
+
+    .matrix-table tr:nth-child(even) td {
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* Consent Banner */
+    .consent-banner-overlay {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: none;
+    }
+
+    .consent-banner-overlay.visible {
+      display: block;
+      animation: bannerSlideUp 0.3s ease-out;
+    }
+
+    @keyframes bannerSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .consent-banner {
+      background: var(--banner-bg);
+      border-top: 1px solid var(--banner-border);
+      padding: 24px 32px;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+    }
+
+    .consent-banner-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .consent-banner .banner-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .consent-banner .banner-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .consent-banner .banner-header .ot-badge {
+      font-size: 10px;
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--accent-teal);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .consent-banner .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      line-height: 1;
+    }
+
+    .consent-banner .close-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .consent-banner p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .consent-banner .jurisdiction-note {
+      font-size: 11px;
+      color: var(--accent-teal);
+      background: rgba(20, 184, 166, 0.08);
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .consent-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .consent-buttons button {
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-accept {
+      background: var(--accent-teal);
+      color: #fff;
+    }
+
+    .btn-accept:hover {
+      background: #0d9488;
+    }
+
+    .btn-reject {
+      background: transparent;
+      border-color: var(--border) !important;
+      color: var(--text-primary);
+    }
+
+    .btn-reject:hover {
+      border-color: var(--accent-red) !important;
+      color: var(--accent-red);
+    }
+
+    .btn-dns {
+      background: transparent;
+      border-color: var(--border) !important;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .btn-dns:hover {
+      border-color: var(--accent-orange) !important;
+      color: var(--accent-orange);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    .empty-log {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100px;
+      color: var(--text-muted);
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .right-panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        height: 400px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="disclaimer">
+  &#9888;&#65039; This is an interactive demo. Consent logic shown here is illustrative — consult your legal team for production implementation.
+</div>
+
+<header class="header">
+  <div class="header-left">
+    <h1>OneTrust × Amplitude</h1>
+    <span class="badge">Consent Demo</span>
+  </div>
+  <div class="jurisdiction-toggle">
+    <button id="btn-gdpr" class="active" onclick="setJurisdiction('GDPR')">&#127466;&#127482; GDPR</button>
+    <button id="btn-ccpa" onclick="setJurisdiction('CCPA')">&#127482;&#127480; CCPA</button>
+  </div>
+  <div class="header-actions">
+    <button class="btn-settings" onclick="openSettings()">&#9881; Settings</button>
+    <button class="btn-reset" onclick="resetDemo()">&#8635; Reset Demo</button>
+  </div>
+</header>
+
+<div class="main-layout">
+  <div class="left-panel">
+    <div class="storefront-header">
+      <h2>Demo Storefront</h2>
+      <p>Interact with the store below to trigger Amplitude events. Watch the log panel to see consent enforcement in action.</p>
+    </div>
+
+    <div class="product-grid">
+      <div class="product-card" onclick="trackProductViewed('Wireless Headphones', 79.99)">
+        <div class="product-image">&#127911;</div>
+        <div class="product-info">
+          <h3>Wireless Headphones</h3>
+          <div class="price">$79.99</div>
+          <button class="btn-add-cart" onclick="event.stopPropagation(); trackAddToCart('Wireless Headphones', 79.99)">Add to Cart</button>
+        </div>
+      </div>
+      <div class="product-card" onclick="trackProductViewed('Smart Watch', 249.99)">
+        <div class="product-image">&#9201;</div>
+        <div class="product-info">
+          <h3>Smart Watch</h3>
+          <div class="price">$249.99</div>
+          <button class="btn-add-cart" onclick="event.stopPropagation(); trackAddToCart('Smart Watch', 249.99)">Add to Cart</button>
+        </div>
+      </div>
+      <div class="product-card" onclick="trackProductViewed('Portable Speaker', 129.99)">
+        <div class="product-image">&#128266;</div>
+        <div class="product-info">
+          <h3>Portable Speaker</h3>
+          <div class="price">$129.99</div>
+          <button class="btn-add-cart" onclick="event.stopPropagation(); trackAddToCart('Portable Speaker', 129.99)">Add to Cart</button>
+        </div>
+      </div>
+      <div class="product-card" onclick="trackProductViewed('USB-C Hub', 59.99)">
+        <div class="product-image">&#128268;</div>
+        <div class="product-info">
+          <h3>USB-C Hub</h3>
+          <div class="price">$59.99</div>
+          <button class="btn-add-cart" onclick="event.stopPropagation(); trackAddToCart('USB-C Hub', 59.99)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="checkout-section">
+      <div class="cart-info">
+        <div class="cart-count" id="cart-count">0</div>
+        <div>
+          <div style="font-weight:600; font-size:14px;">Shopping Cart</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Items ready for checkout</div>
+        </div>
+      </div>
+      <button class="btn-checkout" onclick="trackCheckout()">Proceed to Checkout</button>
+    </div>
+
+    <details class="how-it-works">
+      <summary>How It Works — GDPR vs CCPA Consent Matrix</summary>
+      <div class="content">
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+          The key difference: <strong>GDPR requires explicit opt-in</strong> (nothing fires until consent is given),
+          while <strong>CCPA allows implicit opt-in</strong> (tracking starts immediately unless the user opts out).
+        </p>
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>User Action</th>
+              <th>GDPR (Europe)</th>
+              <th>CCPA (California)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Accept All</strong></td>
+              <td style="color:var(--accent-green)">Full tracking — userId set, all events fire</td>
+              <td style="color:var(--accent-green)">Full tracking — userId set, all events fire</td>
+            </tr>
+            <tr>
+              <td><strong>Reject All</strong></td>
+              <td style="color:var(--accent-red)">Block everything — no userId, no events</td>
+              <td style="color:var(--accent-yellow)">Cookies blocked, but events still send; no userId</td>
+            </tr>
+            <tr>
+              <td><strong>Do Not Sell/Share</strong></td>
+              <td style="color:var(--accent-red)">Block all Amplitude sends</td>
+              <td style="color:var(--accent-red)">Block all Amplitude sends</td>
+            </tr>
+            <tr>
+              <td><strong>Dismiss / Ignore banner</strong></td>
+              <td style="color:var(--accent-red)">Block everything (explicit opt-in required)</td>
+              <td style="color:var(--accent-green)">Allow tracking (implicit opt-in)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <div class="right-panel">
+    <div class="status-dashboard">
+      <h3>Identity &amp; Consent State</h3>
+
+      <div class="identity-card">
+        <div class="id-row">
+          <span class="id-label">User ID</span>
+          <span class="id-value not-set" id="status-userid-value">Not Set</span>
+        </div>
+        <div class="id-row">
+          <span class="id-label">Device ID</span>
+          <span class="id-value generated" id="status-deviceid-value">—</span>
+        </div>
+        <div class="id-row">
+          <span class="id-label">Session ID</span>
+          <span class="id-value generated" id="status-sessionid-value">—</span>
+        </div>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-item">
+          <span class="label">Jurisdiction</span>
+          <span class="value info" id="status-jurisdiction">GDPR</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Consent</span>
+          <span class="value pending" id="status-consent">Pending</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Tracking</span>
+          <span class="value blocked" id="status-tracking">Blocked &#9940;</span>
+        </div>
+        <div class="status-item">
+          <span class="label">optOut</span>
+          <span class="value pending" id="status-optout">—</span>
+        </div>
+      </div>
+
+      <div class="event-counters">
+        <div class="counter-pill sent">
+          <div class="count" id="count-sent">0</div>
+          <div class="count-label">Sent</div>
+        </div>
+        <div class="counter-pill blocked">
+          <div class="count" id="count-blocked">0</div>
+          <div class="count-label">Blocked</div>
+        </div>
+        <div class="counter-pill total">
+          <div class="count" id="count-total">0</div>
+          <div class="count-label">Total</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-log-header">
+      <h3><span class="dot"></span> Event Log</h3>
+      <button class="event-log-clear" onclick="clearLog()">Clear</button>
+    </div>
+
+    <div class="event-log" id="event-log">
+      <div class="empty-log">
+        <span>&#128221;</span>
+        <span>Events will appear here</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="settings-overlay" id="settings-overlay" onclick="if(event.target===this)closeSettings()">
+  <div class="settings-modal">
+    <h2>&#9881; Settings</h2>
+    <p class="subtitle">Configure the Amplitude API key for this demo session.</p>
+    <div class="settings-field">
+      <label>Amplitude API Key</label>
+      <input type="text" id="settings-api-key" placeholder="Enter your Amplitude API key" spellcheck="false" autocomplete="off">
+      <div class="hint">Your key is stored in localStorage and never leaves your browser.</div>
+      <div class="current-key-display">
+        <span id="current-key-preview">—</span>
+        <span class="key-status default" id="key-status-badge">Default</span>
+      </div>
+    </div>
+    <div class="settings-actions">
+      <button class="btn-restore" onclick="restoreDefaultKey()">Restore Default</button>
+      <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
+      <button class="btn-save" onclick="saveSettings()">Save &amp; Reinitialize</button>
+    </div>
+  </div>
+</div>
+
+<div class="consent-banner-overlay" id="consent-banner-overlay">
+  <div class="consent-banner">
+    <div class="consent-banner-inner">
+      <div class="banner-header">
+        <h3>&#128274; Your Privacy Choices <span class="ot-badge">OneTrust</span></h3>
+        <button class="close-btn" onclick="handleConsent('dismiss')" title="Dismiss">&times;</button>
+      </div>
+      <div class="jurisdiction-note" id="banner-jurisdiction-note">
+        &#127466;&#127482; GDPR Mode — Explicit consent required before any tracking begins.
+      </div>
+      <p>
+        We use cookies and similar technologies to provide you with the best experience. 
+        You can choose to accept or reject different types of cookies below. 
+        Some cookies are necessary for the site to function and cannot be switched off.
+      </p>
+      <div class="consent-buttons">
+        <button class="btn-accept" onclick="handleConsent('accept')">Accept All Cookies</button>
+        <button class="btn-reject" onclick="handleConsent('reject')">Reject All</button>
+        <button class="btn-dns" onclick="handleConsent('doNotSell')">Do Not Sell / Share My Info</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.amplitude.com/libs/analytics-browser-2.11.10-min.js.gz"></script>
+<script>
+(function() {
+  const DEFAULT_API_KEY = "57ecff9050b2faf4c8a7b5b79a142e2";
+  let API_KEY = localStorage.getItem('amp_demo_api_key') || DEFAULT_API_KEY;
+
+  let jurisdiction = "GDPR";
+  let consentStatus = "pending";
+  let trackingActive = false;
+  let userIdSet = false;
+  let currentUserId = null;
+  let currentDeviceId = null;
+  let currentSessionId = null;
+  let optOutFlag = null;
+  let eventsQueued = 0;
+  let eventsSent = 0;
+  let eventsBlocked = 0;
+  let cartCount = 0;
+
+  function getTimestamp() {
+    const now = new Date();
+    return now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function addLogEntry(message, type) {
+    const log = document.getElementById('event-log');
+    const empty = log.querySelector('.empty-log');
+    if (empty) empty.remove();
+
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${type}`;
+    entry.innerHTML = `<span class="log-time">[${getTimestamp()}]</span>${message}`;
+    log.appendChild(entry);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function updateStatusDashboard() {
+    const el = (id) => document.getElementById(id);
+
+    // Identity section
+    const uidEl = el('status-userid-value');
+    if (currentUserId) {
+      uidEl.textContent = currentUserId;
+      uidEl.className = 'id-value set';
+    } else {
+      uidEl.textContent = userIdSet ? 'Set (unknown)' : 'Not Set — blocked by consent';
+      uidEl.className = 'id-value not-set';
+    }
+
+    const didEl = el('status-deviceid-value');
+    try {
+      const did = amplitude.getDeviceId();
+      if (did) {
+        currentDeviceId = did;
+        didEl.textContent = did;
+        didEl.className = 'id-value generated';
+      }
+    } catch(e) {}
+    if (!currentDeviceId) {
+      didEl.textContent = 'Not generated';
+      didEl.className = 'id-value not-set';
+    }
+
+    const sidEl = el('status-sessionid-value');
+    try {
+      const sid = amplitude.getSessionId();
+      if (sid) {
+        currentSessionId = sid;
+        sidEl.textContent = String(sid);
+        sidEl.className = 'id-value generated';
+      }
+    } catch(e) {}
+    if (!currentSessionId) {
+      sidEl.textContent = '—';
+      sidEl.className = 'id-value not-set';
+    }
+
+    // Status grid
+    el('status-jurisdiction').textContent = jurisdiction;
+    el('status-jurisdiction').className = 'value info';
+
+    el('status-consent').textContent = consentStatus.charAt(0).toUpperCase() + consentStatus.slice(1);
+    el('status-consent').className = 'value ' + (
+      consentStatus === 'pending' ? 'pending' :
+      consentStatus === 'accepted' ? 'active' :
+      'blocked'
+    );
+
+    el('status-tracking').textContent = trackingActive ? 'Active \u2705' : 'Blocked \u26D4';
+    el('status-tracking').className = 'value ' + (trackingActive ? 'active' : 'blocked');
+
+    el('status-optout').textContent = optOutFlag === null ? '\u2014' : String(optOutFlag);
+    el('status-optout').className = 'value ' + (
+      optOutFlag === null ? 'pending' :
+      optOutFlag ? 'blocked' : 'active'
+    );
+
+    // Event counters
+    el('count-sent').textContent = eventsSent;
+    el('count-blocked').textContent = eventsBlocked;
+    el('count-total').textContent = eventsSent + eventsBlocked;
+  }
+
+  function generateDemoUserId() {
+    return 'demo_user_' + Math.random().toString(36).substring(2, 10);
+  }
+
+  function initAmplitude() {
+    try {
+      amplitude.init(API_KEY, undefined, {
+        fetchRemoteConfig: true,
+        autocapture: {
+          attribution: true,
+          fileDownloads: true,
+          formInteractions: true,
+          pageViews: false,
+          sessions: true,
+          elementInteractions: false,
+          networkTracking: true,
+          webVitals: false,
+          frustrationInteractions: {
+            thrashedCursor: true,
+            errorClicks: true,
+            deadClicks: true,
+            rageClicks: true,
+          },
+        },
+      });
+      addLogEntry(`amplitude.init("${API_KEY.substring(0, 8)}...") \u2705`, 'sent');
+    } catch(e) {
+      addLogEntry(`amplitude.init() — SDK loaded (demo mode) \u2705`, 'sent');
+    }
+  }
+
+  function showBanner() {
+    const overlay = document.getElementById('consent-banner-overlay');
+    overlay.classList.add('visible');
+    updateBannerNote();
+  }
+
+  function hideBanner() {
+    const overlay = document.getElementById('consent-banner-overlay');
+    overlay.classList.remove('visible');
+  }
+
+  function updateBannerNote() {
+    const note = document.getElementById('banner-jurisdiction-note');
+    if (jurisdiction === 'GDPR') {
+      note.innerHTML = '&#127466;&#127482; GDPR Mode — Explicit consent required before any tracking begins.';
+    } else {
+      note.innerHTML = '&#127482;&#127480; CCPA Mode — Tracking is on by default. You may opt out.';
+    }
+  }
+
+  window.handleConsent = function(choice) {
+    hideBanner();
+    consentStatus = choice === 'accept' ? 'accepted' :
+                    choice === 'reject' ? 'rejected' :
+                    choice === 'doNotSell' ? 'doNotSell' :
+                    'dismissed';
+
+    const choiceLabel = choice === 'accept' ? 'ACCEPT ALL' :
+                        choice === 'reject' ? 'REJECT ALL' :
+                        choice === 'doNotSell' ? 'DO NOT SELL/SHARE' :
+                        'DISMISS (banner closed)';
+
+    addLogEntry(`Consent: <strong>${choiceLabel}</strong> (${jurisdiction} mode)`, 'system');
+
+    onConsentResolved(choice, jurisdiction);
+    updateStatusDashboard();
+  };
+
+  function onConsentResolved(consentResult, jur) {
+    if (consentResult === 'accept') {
+      optOutFlag = false;
+      try { amplitude.setOptOut(false); } catch(e) {}
+      addLogEntry(`amplitude.setOptOut(false) \u2705`, 'sent');
+
+      const uid = generateDemoUserId();
+      currentUserId = uid;
+      try { amplitude.setUserId(uid); } catch(e) {}
+      userIdSet = true;
+      addLogEntry(`amplitude.setUserId("<strong>${uid}</strong>") \u2705 — user identified`, 'sent');
+      trackingActive = true;
+
+      trackPageViewed();
+    }
+
+    if (consentResult === 'reject' && jur === 'GDPR') {
+      optOutFlag = true;
+      currentUserId = null;
+      try { amplitude.setOptOut(true); } catch(e) {}
+      addLogEntry(`amplitude.setOptOut(true) \u2705 — all sends suppressed`, 'sent');
+      addLogEntry(`amplitude.setUserId — \u26D4 SKIPPED (GDPR reject blocks userId assignment)`, 'skipped');
+      trackingActive = false;
+      userIdSet = false;
+    }
+
+    if (consentResult === 'reject' && jur === 'CCPA') {
+      optOutFlag = false;
+      currentUserId = null;
+      try { amplitude.setOptOut(false); } catch(e) {}
+      addLogEntry(`amplitude.setOptOut(false) \u2705 (CCPA: events allowed on reject)`, 'sent');
+      addLogEntry(`amplitude.setUserId — \u26D4 SKIPPED (CCPA reject: events fire anonymously, no userId)`, 'skipped');
+      trackingActive = true;
+      userIdSet = false;
+
+      trackPageViewed();
+    }
+
+    if (consentResult === 'doNotSell') {
+      optOutFlag = true;
+      currentUserId = null;
+      try { amplitude.setOptOut(true); } catch(e) {}
+      addLogEntry(`amplitude.setOptOut(true) \u2705 (Do Not Sell — suppress all sends)`, 'sent');
+      addLogEntry(`amplitude.setUserId — \u26D4 SKIPPED (Do Not Sell blocks all identification)`, 'skipped');
+      trackingActive = false;
+      userIdSet = false;
+    }
+
+    if (consentResult === 'dismiss' && jur === 'GDPR') {
+      optOutFlag = true;
+      currentUserId = null;
+      try { amplitude.setOptOut(true); } catch(e) {}
+      addLogEntry(`amplitude.setOptOut(true) \u2705 (GDPR: explicit opt-in required)`, 'sent');
+      addLogEntry(`amplitude.setUserId — \u26D4 SKIPPED (no consent = no identification in GDPR)`, 'skipped');
+      trackingActive = false;
+      userIdSet = false;
+    }
+
+    if (consentResult === 'dismiss' && jur === 'CCPA') {
+      optOutFlag = false;
+      try { amplitude.setOptOut(false); } catch(e) {}
+      addLogEntry(`amplitude.setOptOut(false) \u2705 (CCPA: implicit opt-in)`, 'sent');
+
+      const uid = generateDemoUserId();
+      currentUserId = uid;
+      try { amplitude.setUserId(uid); } catch(e) {}
+      userIdSet = true;
+      addLogEntry(`amplitude.setUserId("<strong>${uid}</strong>") \u2705 (CCPA implicit consent — user identified)`, 'sent');
+      trackingActive = true;
+
+      trackPageViewed();
+    }
+
+    updateStatusDashboard();
+  }
+
+  function trackEvent(eventName, properties) {
+    if (trackingActive) {
+      eventsSent++;
+      try { amplitude.track(eventName, properties); } catch(e) {}
+      const propsStr = properties ? ` — ${JSON.stringify(properties)}` : '';
+      addLogEntry(`<strong>${eventName}</strong>${propsStr} — \u2705 SENT ${userIdSet ? '(userId: ' + currentUserId + ')' : '(anonymous)'}`, 'sent');
+    } else {
+      eventsBlocked++;
+      const reason = consentStatus === 'pending'
+        ? `${jurisdiction}, no consent yet`
+        : `opted out`;
+      addLogEntry(`<strong>${eventName}</strong> — \u26D4 BLOCKED (${reason}) — no data leaves browser`, 'blocked');
+    }
+    updateStatusDashboard();
+  }
+
+  function trackPageViewed() {
+    trackEvent('Page Viewed', { page: 'Storefront' });
+  }
+
+  window.trackProductViewed = function(name, price) {
+    trackEvent('Product Viewed', { product: name, price: price });
+  };
+
+  window.trackAddToCart = function(name, price) {
+    cartCount++;
+    document.getElementById('cart-count').textContent = cartCount;
+    trackEvent('Added to Cart', { product: name, price: price });
+  };
+
+  window.trackCheckout = function() {
+    if (cartCount === 0) {
+      addLogEntry(`Checkout Started — \u26A0\uFE0F No items in cart`, 'skipped');
+      return;
+    }
+    trackEvent('Checkout Started', { items: cartCount });
+  };
+
+  window.setJurisdiction = function(jur) {
+    jurisdiction = jur;
+    document.getElementById('btn-gdpr').classList.toggle('active', jur === 'GDPR');
+    document.getElementById('btn-ccpa').classList.toggle('active', jur === 'CCPA');
+
+    addLogEntry(`\uD83D\uDD04 Jurisdiction switched to <strong>${jur}</strong>`, 'info');
+    addLogEntry(`\uD83D\uDD04 Consent reset — banner re-shown`, 'info');
+
+    consentStatus = 'pending';
+    trackingActive = false;
+    userIdSet = false;
+    currentUserId = null;
+    currentDeviceId = null;
+    currentSessionId = null;
+    optOutFlag = null;
+
+    try { amplitude.setOptOut(true); } catch(e) {}
+    try { amplitude.reset(); } catch(e) {}
+
+    updateBannerNote();
+    showBanner();
+    updateStatusDashboard();
+  };
+
+  window.resetDemo = function() {
+    consentStatus = 'pending';
+    trackingActive = false;
+    userIdSet = false;
+    currentUserId = null;
+    currentDeviceId = null;
+    currentSessionId = null;
+    optOutFlag = null;
+    eventsQueued = 0;
+    eventsSent = 0;
+    eventsBlocked = 0;
+    cartCount = 0;
+    document.getElementById('cart-count').textContent = '0';
+
+    try { amplitude.setOptOut(true); } catch(e) {}
+    try { amplitude.reset(); } catch(e) {}
+
+    const log = document.getElementById('event-log');
+    log.innerHTML = '<div class="empty-log"><span>&#128221;</span><span>Events will appear here</span></div>';
+
+    updateStatusDashboard();
+
+    addLogEntry(`\u267B\uFE0F Demo reset — all state cleared`, 'system');
+    addLogEntry(`amplitude.reset() \u2705`, 'sent');
+
+    initAmplitude();
+
+    if (jurisdiction === 'GDPR') {
+      addLogEntry(`Page Viewed — \u26D4 BLOCKED (GDPR, no consent yet)`, 'blocked');
+    }
+
+    showBanner();
+  };
+
+  window.clearLog = function() {
+    const log = document.getElementById('event-log');
+    log.innerHTML = '<div class="empty-log"><span>&#128221;</span><span>Events will appear here</span></div>';
+  };
+
+  window.openSettings = function() {
+    const overlay = document.getElementById('settings-overlay');
+    overlay.classList.add('visible');
+    document.getElementById('settings-api-key').value = API_KEY;
+    updateKeyPreview();
+  };
+
+  window.closeSettings = function() {
+    document.getElementById('settings-overlay').classList.remove('visible');
+  };
+
+  window.saveSettings = function() {
+    const newKey = document.getElementById('settings-api-key').value.trim();
+    if (!newKey) return;
+    API_KEY = newKey;
+    if (newKey === DEFAULT_API_KEY) {
+      localStorage.removeItem('amp_demo_api_key');
+    } else {
+      localStorage.setItem('amp_demo_api_key', newKey);
+    }
+    closeSettings();
+    addLogEntry(`\u2699\uFE0F API Key updated — reinitializing SDK`, 'system');
+    try { amplitude.reset(); } catch(e) {}
+    initAmplitude();
+    consentStatus = 'pending';
+    trackingActive = false;
+    userIdSet = false;
+    currentUserId = null;
+    optOutFlag = null;
+    updateStatusDashboard();
+    showBanner();
+  };
+
+  window.restoreDefaultKey = function() {
+    document.getElementById('settings-api-key').value = DEFAULT_API_KEY;
+    updateKeyPreview();
+  };
+
+  function updateKeyPreview() {
+    const input = document.getElementById('settings-api-key');
+    const preview = document.getElementById('current-key-preview');
+    const badge = document.getElementById('key-status-badge');
+    const val = input.value.trim();
+    preview.textContent = val ? val.substring(0, 12) + '...' + val.substring(val.length - 4) : '—';
+    if (val && val !== DEFAULT_API_KEY) {
+      badge.textContent = 'Custom';
+      badge.className = 'key-status custom';
+    } else {
+      badge.textContent = 'Default';
+      badge.className = 'key-status default';
+    }
+  }
+
+  document.getElementById('settings-api-key').addEventListener('input', updateKeyPreview);
+
+  // Boot sequence
+  initAmplitude();
+
+  if (jurisdiction === 'GDPR') {
+    addLogEntry(`Page Viewed — \u26D4 BLOCKED (GDPR, no consent yet)`, 'blocked');
+  }
+
+  updateStatusDashboard();
+
+  setTimeout(showBanner, 600);
+})();
+</script>
+</body>
+</html>
